@@ -88,6 +88,8 @@ public class Waterway implements
    */
 
   private static final Map<String, Integer> CLASS_MINZOOM = Map.of(
+    // We can edit this if we want all rivers to show up earlier, but named rivers in particular
+    // (see "important" below) are the ones we probably actually want to show up earlier.
     "river", 12,
     "canal", 12,
 
@@ -130,7 +132,14 @@ public class Waterway implements
       if (zoom != null) {
         features.line(LAYER_NAME)
           .setBufferPixels(BUFFER_SIZE)
-          .setAttr(Fields.CLASS, FieldValues.CLASS_RIVER)
+          .setAttr(Fields.CLASS, "river")
+
+          // For osm z6, we show "important" OSM-based rivers on all zoom levels instead of 9
+          // onward so that they show up in z6 tiles. To retain original behavior, in the front
+          // end we set a minzoom of 9 (which applies to overzooming). However, we make an
+          // exception for these Natural Earth based rivers which originally were shown
+          // starting at zoom 4. To do this, we need to mark them somehow.
+          .setAttr("subclass", "very-important")
           .setZoomRange(zoom.min, zoom.max);
       }
     }
@@ -189,7 +198,10 @@ public class Waterway implements
     String waterway = element.waterway();
     String name = nullIfEmpty(element.name());
     boolean important = "river".equals(waterway) && name != null;
-    int minzoom = important ? 9 : CLASS_MINZOOM.getOrDefault(element.waterway(), 14);
+
+    // Named rivers are "important". We change this to zoom 6 instead of 9 so it shows up in osm
+    // zoom 6, but then in the front end we try to limit it to z9 anyway for the overzoom.
+    int minzoom = important ? 6 : CLASS_MINZOOM.getOrDefault(element.waterway(), 14);
     features.line(LAYER_NAME)
       .setBufferPixels(BUFFER_SIZE)
       .setAttr(Fields.CLASS, element.waterway())
@@ -199,6 +211,11 @@ public class Waterway implements
       .setAttrWithMinzoom(Fields.BRUNNEL, Utils.brunnel(element.isBridge(), element.isTunnel()), 12)
       .setAttrWithMinzoom(Fields.INTERMITTENT, element.isIntermittent() ? 1 : 0, 12)
       // at lower zoom levels, we'll merge linestrings and limit length/clip afterwards
+      //
+      // I tried playing with this (along with removing minzoom above) for osm z6. The
+      // result was segments of rivers not showing up. Probably not worth it. 2 instead
+      // of 0 is already a number with notable differences. Or just removing
+      // `setMinPixelSizeBelowZoom` altogether. Also see `MIN_PIXEL_LENGTHS` above.
       .setBufferPixelOverrides(MIN_PIXEL_LENGTHS).setMinPixelSizeBelowZoom(11, 0);
   }
 
