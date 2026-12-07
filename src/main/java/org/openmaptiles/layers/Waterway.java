@@ -88,8 +88,8 @@ public class Waterway implements
    */
 
   private static final Map<String, Integer> CLASS_MINZOOM = Map.of(
-    // We can edit this if we want all rivers to show up earlier, but named rivers in particular
-    // (see "important" below) are the ones we probably actually want to show up earlier.
+    // We can edit this if we want all rivers and canals to show up in z6 data, but named ones in
+    // particular (see "important" below) are the ones we probably actually want for that.
     "river", 12,
     "canal", 12,
 
@@ -197,10 +197,11 @@ public class Waterway implements
   public void process(Tables.OsmWaterwayLinestring element, FeatureCollector features) {
     String waterway = element.waterway();
     String name = nullIfEmpty(element.name());
-    boolean important = "river".equals(waterway) && name != null;
+    boolean important = ("canal".equals(waterway) || "river".equals(waterway)) && name != null;
 
-    // Named rivers are "important". We change this to zoom 6 instead of 9 so it shows up in osm
-    // zoom 6, but then in the front end we try to limit it to z9 anyway for the overzoom.
+    // Named rivers are "important", and we add canals to this classification as well. We also
+    // change this to zoom 6 instead of 9 so it shows up in osm zoom 6, but then in the front
+    // end we try to limit it to z9 anyway for the overzoom.
     int minzoom = important ? 6 : CLASS_MINZOOM.getOrDefault(element.waterway(), 14);
     features.line(LAYER_NAME)
       .setBufferPixels(BUFFER_SIZE)
