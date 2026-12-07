@@ -73,7 +73,10 @@ public class AerodromeLabel implements
     boolean important = !nullOrEmpty(element.iata()) && FieldValues.CLASS_INTERNATIONAL.equals(clazz);
     features.centroid(LAYER_NAME)
       .setBufferPixels(BUFFER_SIZE)
-      .setMinZoom(important ? 8 : 10)
+      // Let's show all airports with an iata code, even if they are not international. "Show" here
+      // is done by setting a min zoom of 6, which is of course the highest zoom for our z6 file.
+      .setMinZoom(!nullOrEmpty(element.iata()) ? 6 : 10)
+      // .setMinZoom(important ? 8 : 10)
       .putAttrs(OmtLanguageUtils.getNames(element.source().tags(), translations))
       .putAttrs(Utils.elevationTags(element.ele()))
       .setAttr(Fields.IATA, nullIfEmpty(element.iata()))

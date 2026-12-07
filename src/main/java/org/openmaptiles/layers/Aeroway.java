@@ -59,7 +59,10 @@ public class Aeroway implements
   @Override
   public void process(Tables.OsmAerowayPolygon element, FeatureCollector features) {
     features.polygon(LAYER_NAME)
-      .setMinZoom(10)
+      // Let's show all airports with an iata code, even if they are not international. "Show" here
+      // is done by setting a min zoom of 6, which is of course the highest zoom for our z6 file.
+      .setMinZoom(!nullOrEmpty(element.iata()) ? 6 : 10)
+      // .setMinZoom(10)
       .setMinPixelSize(2)
       .setAttr(Fields.CLASS, element.aeroway())
       .setAttr(Fields.REF, element.ref());
@@ -68,7 +71,10 @@ public class Aeroway implements
   @Override
   public void process(Tables.OsmAerowayLinestring element, FeatureCollector features) {
     features.line(LAYER_NAME)
-      .setMinZoom(10)
+      // Let's show all airports with an iata code, even if they are not international. "Show" here
+      // is done by setting a min zoom of 6, which is of course the highest zoom for our z6 file.
+      .setMinZoom(!nullOrEmpty(element.iata()) ? 6 : 10)
+      // .setMinZoom(10)
       .setAttr(Fields.CLASS, element.aeroway())
       .setAttr(Fields.REF, element.ref());
   }
@@ -76,7 +82,10 @@ public class Aeroway implements
   @Override
   public void process(Tables.OsmAerowayPoint element, FeatureCollector features) {
     features.point(LAYER_NAME)
-      .setMinZoom(14)
+      // Let's show all airports with an iata code, even if they are not international. "Show" here
+      // is done by setting a min zoom of 6, which is of course the highest zoom for our z6 file.
+      .setMinZoom(!nullOrEmpty(element.iata()) ? 6 : 14)
+      // .setMinZoom(14)
       .setAttr(Fields.CLASS, element.aeroway())
       .setAttr(Fields.REF, element.ref());
   }
