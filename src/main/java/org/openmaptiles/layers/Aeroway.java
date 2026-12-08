@@ -59,10 +59,11 @@ public class Aeroway implements
   @Override
   public void process(Tables.OsmAerowayPolygon element, FeatureCollector features) {
     features.polygon(LAYER_NAME)
-      // Let's show all airports with an iata code, even if they are not international. "Show" here
-      // is done by setting a min zoom of 6, which is of course the highest zoom for our z6 file.
-      .setMinZoom(!nullOrEmpty(element.iata()) ? 6 : 10)
-      // .setMinZoom(10)
+      // Let's add all airports to z6 (front end should hide it until we overzoom).
+      // We'd like to filter for "important" (international, has iata code) as in
+      // the AerodromeLabel, but I don't know how to do that here. So the
+      // "unimportant" ones will be unlabeled.
+      .setMinZoom(6)
       .setMinPixelSize(2)
       .setAttr(Fields.CLASS, element.aeroway())
       .setAttr(Fields.REF, element.ref());
@@ -71,10 +72,11 @@ public class Aeroway implements
   @Override
   public void process(Tables.OsmAerowayLinestring element, FeatureCollector features) {
     features.line(LAYER_NAME)
-      // Let's show all airports with an iata code, even if they are not international. "Show" here
-      // is done by setting a min zoom of 6, which is of course the highest zoom for our z6 file.
-      .setMinZoom(!nullOrEmpty(element.iata()) ? 6 : 10)
-      // .setMinZoom(10)
+      // Let's add all airports to z6 (front end should hide it until we overzoom).
+      // We'd like to filter for "important" (international, has iata code) as in
+      // the AerodromeLabel, but I don't know how to do that here. So the
+      // "unimportant" ones will be unlabeled.
+      .setMinZoom(6)
       .setAttr(Fields.CLASS, element.aeroway())
       .setAttr(Fields.REF, element.ref());
   }
@@ -82,10 +84,11 @@ public class Aeroway implements
   @Override
   public void process(Tables.OsmAerowayPoint element, FeatureCollector features) {
     features.point(LAYER_NAME)
-      // Let's show all airports with an iata code, even if they are not international. "Show" here
-      // is done by setting a min zoom of 6, which is of course the highest zoom for our z6 file.
-      .setMinZoom(!nullOrEmpty(element.iata()) ? 6 : 14)
-      // .setMinZoom(14)
+      // Let's add all airports to z6 (front end should hide it until we overzoom).
+      // We'd like to filter for "important" (international, has iata code) as in
+      // the AerodromeLabel, but I don't know how to do that here. So the
+      // "unimportant" ones will be unlabeled.
+      .setMinZoom(6)
       .setAttr(Fields.CLASS, element.aeroway())
       .setAttr(Fields.REF, element.ref());
   }
