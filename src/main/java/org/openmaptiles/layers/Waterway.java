@@ -139,7 +139,7 @@ public class Waterway implements
           // end we set a minzoom of 9 (which applies to overzooming). However, we make an
           // exception for these Natural Earth based rivers which originally were shown
           // starting at zoom 4. To do this, we need to mark them somehow.
-          .setAttr("subclass", "very-important")
+          .setAttr("subclass", "low-zoom")
           .setZoomRange(zoom.min, zoom.max);
       }
     }
@@ -183,6 +183,13 @@ public class Waterway implements
             .setAttr(TEMP_REL_ID_ADDR, relId)
             .setBufferPixels(BUFFER_SIZE)
             .setAttr(Fields.CLASS, FieldValues.CLASS_RIVER)
+
+            // For osm z6, we show "important" OSM-based rivers on all zoom levels instead of 9
+            // onward so that they show up in z6 tiles. To retain original behavior, in the front
+            // end we set a minzoom of 9 (which applies to overzooming). However, we make an
+            // exception for these rivers which originally were shown starting at zoom 6. To do
+            // this, we need to mark them somehow.
+            .setAttr("subclass", "low-zoom")
             .putAttrs(waterway.relation().names())
             .setZoomRange(6, 8)
             .setMinPixelSize(0);
@@ -190,8 +197,6 @@ public class Waterway implements
       }
     }
   }
-
-  // zoom-level 9+ come from OSM river ways
 
   @Override
   public void process(Tables.OsmWaterwayLinestring element, FeatureCollector features) {
