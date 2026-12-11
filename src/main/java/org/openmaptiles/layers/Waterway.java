@@ -132,7 +132,7 @@ public class Waterway implements
       if (zoom != null) {
         features.line(LAYER_NAME)
           .setBufferPixels(BUFFER_SIZE)
-          .setAttr(Fields.CLASS, "river")
+          .setAttr(Fields.CLASS, FieldValues.CLASS_RIVER)
 
           // For osm z6, we show "important" OSM-based rivers on all zoom levels instead of 9
           // onward so that they show up in z6 tiles. To retain original behavior, in the front
