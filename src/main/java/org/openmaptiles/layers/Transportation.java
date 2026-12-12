@@ -616,7 +616,9 @@ public class Transportation implements
       if (service != null) {
         minzoom = 14;
       } else if (FieldValues.SUBCLASS_RAIL.equals(railway)) {
-        minzoom = "main".equals(element.usage()) ? 8 : 10;
+        // Show "main" rails at z6 instead of z8 for osm-z6
+        // though we will limit it to zoom 8 on the front end.
+        minzoom = "main".equals(element.usage()) ? 6 : 10;
       } else if (FieldValues.SUBCLASS_NARROW_GAUGE.equals(railway)) {
         minzoom = 10;
       } else if (FieldValues.SUBCLASS_LIGHT_RAIL.equals(railway)) {

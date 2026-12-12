@@ -73,7 +73,9 @@ public class AerodromeLabel implements
     boolean important = !nullOrEmpty(element.iata()) && FieldValues.CLASS_INTERNATIONAL.equals(clazz);
     features.centroid(LAYER_NAME)
       .setBufferPixels(BUFFER_SIZE)
-      .setMinZoom(important ? 8 : 10)
+      // Let's make "important" airport labels show up in z6 (though front end should require an
+      // overzoom to see it)
+      .setMinZoom(important ? 6 : 10)
       .putAttrs(OmtLanguageUtils.getNames(element.source().tags(), translations))
       .putAttrs(Utils.elevationTags(element.ele()))
       .setAttr(Fields.IATA, nullIfEmpty(element.iata()))
