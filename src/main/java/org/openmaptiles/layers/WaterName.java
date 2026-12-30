@@ -210,13 +210,14 @@ public class WaterName implements
         .putAttrs(OmtLanguageUtils.getNames(source.tags(), translations))
         .setAttr(Fields.CLASS, clazz)
         .setAttr(Fields.INTERMITTENT, element.isIntermittent() ? 1 : 0)
-        .setMinZoom(minZoom);
+        .setMinZoom(minZoom); // This is something I tried playing with for osm z6. I think it didn't really help in the end.
     }
   }
 
   @Override
   public void process(Tables.OsmWaterPolygon element, FeatureCollector features) {
     if (nullIfEmpty(element.name()) != null) {
+      // If we want lake labels to always be points instead of lines for osm z6, we can set this to `null`
       Geometry centerlineGeometry = lakeCenterlines.get(element.source().id());
       int minzoomCL = MINZOOM_BAY;
       String place = element.place();
@@ -234,8 +235,12 @@ public class WaterName implements
         // note: Here we're diverging from OpenMapTiles: For bays with minzoom (based on area) point is used between
         // minzoom and Z8 and for Z9+ centerline is used, while OpenMaptiles sticks with points.
         setupOsmWaterPolygonFeature(
-          element, features.geometry(LAYER_NAME, centerlineGeometry), clazz, minzoomCL)
-            .setMinPixelSizeBelowZoom(13, 6d * element.name().length());
+          element, features.geometry(LAYER_NAME, centerlineGeometry), clazz, minzoomCL);
+            // Remove the pixel min size limitations for line labels in osm z6. The
+            // front end seems to hide it anyway if it's too zoomed out, so perhaps
+            // this was just for saving size anyway? Or maybe for some styles (which
+            // we don't use) it's a problem.
+            // .setMinPixelSizeBelowZoom(13, 6d * element.name().length());
       }
 
       int minzoom = place != null && SEA_OR_OCEAN_PLACE.contains(place) ? MINZOOM_SEA_AND_OCEAN : MINZOOM_LAKE;
@@ -246,6 +251,11 @@ public class WaterName implements
         setupOsmWaterPolygonFeature(element, features.pointOnSurface(LAYER_NAME), clazz, minzoom)
           .setMaxZoom(maxzoom)
           // Show a label if a water feature covers at least 1/4 of a tile or z14+
+          //
+          // If we want to show more lake point labels, we can reduce the minPixelSize (second argument) to 2. The
+          // problem is that they show up too early. So on the front end, we could distinguish based on "class"="lake" vs
+          // not, set the lakes to minzoom 9. The hypothetical problem would be very large lakes that we want to show
+          // before zoom 9. But, I think that they tend to have centerlines anyway so they wouldn't be handled here anyway.
           .setMinPixelSizeBelowZoom(13, 128);
       }
     }
@@ -258,7 +268,7 @@ public class WaterName implements
       .setBufferPixels(BUFFER_SIZE)
       .putAttrs(OmtLanguageUtils.getNames(element.source().tags(), translations))
       .setAttr(Fields.INTERMITTENT, element.isIntermittent() ? 1 : 0)
-      .setMinZoom(minzoom);
+      .setMinZoom(minzoom); // This is something I tried playing with for osm z6. I think it didn't really help in the end.
     return output;
   }
 
